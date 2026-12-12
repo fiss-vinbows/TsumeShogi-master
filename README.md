@@ -40,7 +40,7 @@ python tools/build_web.py      # ブラウザ版（rustup target add wasm32-unkn
 python -m http.server 8765 --directory web   # ブラウザ版を手元で開く
 ```
 
-ブラウザ版をサーバーに置く手順は `docs/ブラウザ版_WordPressに載せる手順.txt` を、
+`python tools/pack_web.py` で、ブラウザ版をサーバーに置くための一式が `dist/tsume/` にできます。
 ShogiGUI への登録は `docs/USIエンジン_登録と比較の手順.txt` を見てください。
 
 ## ライセンス
