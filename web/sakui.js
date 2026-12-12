@@ -339,6 +339,7 @@ function parseKif(text) {
   const lines = text.replace(/\r/g, '').split('\n');
   const board = [];
   let attackerHand = {};
+  let defenderHandText = null;
   let title = '';
   let rank = 0;
   let inMoves = false;
@@ -355,8 +356,9 @@ function parseKif(text) {
     if (!title && (m = line.match(/^棋戦：(.*)$/))) { title = m[1].trim(); continue; }
     if ((m = line.match(/^(先手|下手)の持駒：(.*)$/))) { attackerHand = parseHand(m[2], warnings); continue; }
     if ((m = line.match(/^(後手|上手)の持駒：(.*)$/))) {
+      // 残り駒と同じかどうかは、盤面と攻め方の持駒を読み終えてから比べる
       const t = m[2].trim();
-      if (t && t !== 'なし' && !t.includes('残り')) warnings.push('玉方の持駒の指定（' + t + '）は使わず、残り駒として自動計算します');
+      if (t && t !== 'なし' && !t.includes('残り')) defenderHandText = t;
       continue;
     }
     if (line.startsWith('|') && !inMoves) {
@@ -407,6 +409,15 @@ function parseKif(text) {
   if (!board.length) {
     throw new Error('盤面図がありません（平手など盤面図のない対局棋譜は未対応です）');
   }
+  if (defenderHandText !== null) {
+    // 玉方の持駒は残り駒として自動で決める。書かれた持駒が残り駒と違うときだけ知らせる。
+    const rest = Object.assign({}, STANDARD_INVENTORY);
+    for (const b of board) if (b.piece in rest) rest[b.piece] -= 1;
+    for (const [id, n] of Object.entries(attackerHand)) if (id in rest) rest[id] -= n;
+    const given = parseHand(defenderHandText, []);
+    const same = Object.keys(rest).every((id) => (given[id] || 0) === Math.max(rest[id], 0));
+    if (!same) warnings.push('玉方の持駒の指定（' + defenderHandText + '）は使わず、残り駒として自動計算します');
+  }
   return { title, board, attackerHand, moves, warnings };
 }
 
@@ -436,8 +447,108 @@ async function importKif(file) {
   }
 }
 
+// ---------- KIF 書き出し ----------
+// 標準駒だけの問題を KIF にする。手順は作意があれば作意、無ければ AI が見つけた本手順。
+// 文字コードは UTF-8 とし、先頭の「#KIF version=2.0 encoding=UTF-8」で読み手のソフトに知らせる。
+const KIF_ZEN = '０１２３４５６７８９';
+const KIF_HAND_ORDER = ['rook', 'bishop', 'gold', 'silver', 'knight', 'lance', 'pawn'];
+const KIF_BASIC = { king: '玉', rook: '飛', bishop: '角', gold: '金', silver: '銀', knight: '桂', lance: '香', pawn: '歩' };
+const KIF_PROMOTED = { rook: '龍', bishop: '馬', silver: '成銀', knight: '成桂', lance: '成香', pawn: 'と' };
+const KIF_PROMOTED_CELL = { rook: '龍', bishop: '馬', silver: '全', knight: '圭', lance: '杏', pawn: 'と' };
+
+function kanjiNumber(n) {
+  const d = ['', '一', '二', '三', '四', '五', '六', '七', '八', '九'];
+  return n >= 10 ? (n >= 20 ? d[Math.floor(n / 10)] : '') + '十' + d[n % 10] : d[n];
+}
+
+function kifHand(hand) {
+  const parts = [];
+  for (const id of KIF_HAND_ORDER) {
+    const n = hand[id] || 0;
+    if (n > 0) parts.push(KIF_BASIC[id] + (n > 1 ? kanjiNumber(n) : ''));
+  }
+  return parts.length ? parts.join('　') + '　' : 'なし';
+}
+
+// 特殊駒を含むときは、その駒の名前を返す（KIF では表せない）
+function kifUnsupportedPiece() {
+  const std = (id) => id in KIF_BASIC;
+  for (const v of state.board.values()) if (!std(v.piece)) return kindInfo(v.piece).name || v.piece;
+  for (const [id, n] of Object.entries(state.attackerHand)) if (n > 0 && !std(id)) return kindInfo(id).name || id;
+  return null;
+}
+
+function kifMoveText(m, before, prevTo) {
+  const to = m.to[0] === (prevTo && prevTo[0]) && m.to[1] === (prevTo && prevTo[1])
+    ? '同　' : KIF_ZEN[m.to[0]] + RANK_KANJI[m.to[1] - 1];
+  if (m.kind === 'drop') return to + KIF_BASIC[m.piece] + '打';
+  const p = before.get(m.from[0] + ',' + m.from[1]);
+  const name = p.promoted ? KIF_PROMOTED[p.piece] : KIF_BASIC[p.piece];
+  let suffix = '';
+  if (m.promote) suffix = '成';
+  else if (!p.promoted && p.piece in KIF_PROMOTED) {
+    // 成れる場所での成らずは「不成」と書く（攻め方は1〜3段、玉方は7〜9段が敵陣）
+    const zone = (r) => (m.side === 'attacker' ? r <= 3 : r >= 7);
+    if (zone(m.from[1]) || zone(m.to[1])) suffix = '不成';
+  }
+  return to + name + suffix + '(' + m.from[0] + m.from[1] + ')';
+}
+
+function buildKif() {
+  const bad = kifUnsupportedPiece();
+  if (bad) throw new Error('特殊駒「' + bad + '」を含むため KIF では保存できません。「保存」（JSON）を使ってください');
+  if (!state.inputOk) throw new Error('入力に誤りがあるか検査中のため、玉方の持駒が決まっていません');
+  const doc = buildDocument();
+  let moves = state.sakui && state.sakui.moves.length ? state.sakui.moves : [];
+  let source = '作意';
+  // 編集で結果が消えた後（state.line が null）は、古い手順を使わない
+  const ai = state.line ? (state.mainLine || state.line) : null;
+  if (!moves.length && ai && ai.main_line && ai.main_line.length) {
+    moves = ai.main_line;
+    source = 'AI の手順';
+  }
+  const out = ['#KIF version=2.0 encoding=UTF-8', '# ---- 詰将棋AI（https://github.com/fiss-vinbows/TsumeShogi-master） ----'];
+  if (doc.source && doc.source.title) out.push('表題：' + doc.source.title);
+  out.push('後手の持駒：' + kifHand(state.defenderHand || {}));
+  out.push('  ９ ８ ７ ６ ５ ４ ３ ２ １');
+  out.push('+---------------------------+');
+  for (let r = 1; r <= 9; r++) {
+    let row = '|';
+    for (let f = 9; f >= 1; f--) {
+      const v = state.board.get(f + ',' + r);
+      if (!v) { row += ' ・'; continue; }
+      row += (v.side === 'defender' ? 'v' : ' ') + (v.promoted ? KIF_PROMOTED_CELL[v.piece] : KIF_BASIC[v.piece]);
+    }
+    out.push(row + '|' + RANK_KANJI[r - 1]);
+  }
+  out.push('+---------------------------+');
+  out.push('先手の持駒：' + kifHand(state.attackerHand));
+  out.push('先手番');
+  if (moves.length) {
+    out.push('手数----指手---------消費時間--');
+    const positions = buildPositions(moves);
+    let prevTo = null;
+    moves.forEach((m, i) => {
+      out.push(String(i + 1).padStart(4, ' ') + ' ' + kifMoveText(m, positions[i].board, prevTo));
+      prevTo = m.to;
+    });
+    out.push(String(moves.length + 1).padStart(4, ' ') + ' 詰み');
+    out.push('まで' + moves.length + '手で詰み');
+  }
+  return { text: out.join('\r\n') + '\r\n', plies: moves.length, source, base: problemFileBase(doc) };
+}
+
+async function saveKif() {
+  let k;
+  try { k = buildKif(); } catch (e) { saveStatus('KIF', null, e); return; }
+  const label = 'KIF（' + (k.plies ? k.source + ' ' + k.plies + '手' : '盤面のみ') + '）';
+  try { saveStatus(label, await saveBlob(k.base + '.kif', new Blob([k.text], { type: 'text/plain' }))); }
+  catch (e) { saveStatus(label, null, e); }
+}
+
 // ---------- 初期化 ----------
 (function bindSakui() {
+  $('save-kif-btn').addEventListener('click', saveKif);
   $('sakui-input').addEventListener('click', startSakuiInput);
   $('sakui-undo').addEventListener('click', () => {
     if (!state.sakuiInput || !state.sakuiInput.moves.length) return;

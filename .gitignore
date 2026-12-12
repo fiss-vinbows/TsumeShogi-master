@@ -17,3 +17,5 @@ input/*.mp4
 /docs/ブラウザ版_WordPress*
 /docs/論文調査_*
 /docs/寿_*
+# デスクトップ版（Tauri）が生成するスキーマ
+/desktop/gen/

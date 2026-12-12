@@ -1,7 +1,7 @@
 [workspace]
 resolver = "2"
-members = ["engine", "cli", "wasm"]
-# wasm はブラウザ専用（tools/build_web.py でビルドする）
+members = ["engine", "cli", "wasm", "desktop"]
+# wasm はブラウザ専用（tools/build_web.py でビルドする）。desktop は tools/build_desktop.py でビルドする
 default-members = ["engine", "cli"]
 
 [profile.release]

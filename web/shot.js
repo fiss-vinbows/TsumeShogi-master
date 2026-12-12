@@ -175,14 +175,15 @@ function shotStatus(text, ok) {
 }
 
 function saveBoardImage() {
-  drawBoardImage().toBlob((blob) => {
+  drawBoardImage().toBlob(async (blob) => {
     if (!blob) { shotStatus('画像を作れませんでした', false); return; }
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = shotFileName();
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-    shotStatus('画像を保存しました');
+    try {
+      const r = await saveBlob(shotFileName(), blob);  // app.js（デスクトップ版は保存先を選ぶ画面）
+      if (r === null) shotStatus('保存を取り消しました');
+      else shotStatus(r === 'download' ? '画像を保存しました' : '画像を保存しました：' + r);
+    } catch (e) {
+      shotStatus('画像を保存できませんでした：' + (e && e.message ? e.message : e), false);
+    }
   }, 'image/png');
 }
 

@@ -436,6 +436,7 @@ function invalidateResult() {
   state.result = null;
   state.view = null;
   state.line = null;
+  state.mainLine = null;  // 古い本手順を KIF の書き出しなどに使わない
   closeSession();
   $('result').innerHTML = '';
   $('progress').textContent = '';
@@ -826,15 +827,45 @@ async function loadSample(file) {
   loadDocument(doc);
 }
 
-function saveFile() {
+// ファイルに保存する共通の処理。結果は「保存した場所」（ブラウザでは 'download'）、取り消したときは null。
+// ブラウザ版はダウンロードとして保存する。デスクトップ版のウィンドウ（WebView2）ではダウンロードが働かないため、
+// exe 側の save_file（保存先を選ぶ画面を出して書き込む）に中身を渡す。
+async function saveBlob(fileName, blob) {
+  if (typeof IS_DESKTOP !== 'undefined' && IS_DESKTOP) {
+    const bytes = new Uint8Array(await blob.arrayBuffer());
+    let bin = '';
+    for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+    return window.__TAURI__.core.invoke('save_file', { name: fileName, data: btoa(bin) });
+  }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = fileName;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  return 'download';
+}
+
+// 保存の結果を「問題」の欄に表示する
+function saveStatus(label, result, err) {
+  const st = $('save-status');
+  if (err) { st.textContent = label + 'を保存できませんでした：' + (err.message || err); st.className = 'check-status ng'; }
+  else if (result === null) { st.textContent = label + 'の保存を取り消しました'; st.className = 'check-status'; }
+  else if (result === 'download') { st.textContent = label + 'を保存しました（ブラウザのダウンロード先）'; st.className = 'check-status ok'; }
+  else { st.textContent = label + 'を保存しました：' + result; st.className = 'check-status ok'; }
+}
+
+// 問題の題名から、ファイル名に使える名前を作る
+function problemFileBase(doc) {
+  return (doc.source && doc.source.title ? doc.source.title : 'problem').replace(/[\\/:*?"<>|]/g, '_').slice(0, 80);
+}
+
+async function saveFile() {
   const doc = buildDocument();
   const blob = new Blob([JSON.stringify(doc, null, 2)], { type: 'application/json' });
-  const a = document.createElement('a');
-  const name = (doc.source && doc.source.title ? doc.source.title : 'problem').replace(/[\\/:*?"<>|]/g, '_');
-  a.href = URL.createObjectURL(blob);
-  a.download = name + '.json';
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  try { saveStatus('問題ファイル', await saveBlob(problemFileBase(doc) + '.json', blob)); }
+  catch (e) { saveStatus('問題ファイル', null, e); }
 }
 
 // ---------- 初期化 ----------
@@ -931,8 +962,17 @@ loadDocument({
 });
 
 // ---------- オフライン（仕様 第2節：初回に必要なデータを取得した後はオフラインでも起動・利用できる） ----------
+// デスクトップ版（Tauri）のとき真。ファイルはすべて exe に入っているので、オフラインの準備は要らない。
+const IS_DESKTOP = !!window.__TAURI__;
+
 (function setupOffline() {
   const el = $('offline-state');
+  if (IS_DESKTOP) {
+    el.textContent = 'デスクトップ版';
+    el.title = 'ネットに接続していなくても使えます';
+    el.classList.add('ready');
+    return;
+  }
   if (!('serviceWorker' in navigator)) {
     el.textContent = 'オフライン非対応';
     el.title = 'このブラウザ（またはファイルを直接開いた状態）ではオフライン用の機能を使えません';
@@ -949,6 +989,18 @@ loadDocument({
   navigator.serviceWorker.register('sw.js').then(ask).catch((err) => {
     el.textContent = 'オフライン準備に失敗';
     el.title = String(err);
+  });
+})();
+
+// ---------- デスクトップ版：新しいタブで開くリンクは、いつものブラウザで開く ----------
+// アプリのウィンドウの中では新しいタブを開けないため、Tauri の opener プラグインに渡す。
+(function setupDesktopLinks() {
+  if (!IS_DESKTOP) return;
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest && e.target.closest('a[target="_blank"]');
+    if (!a || !/^https?:/.test(a.href)) return;
+    e.preventDefault();
+    window.__TAURI__.core.invoke('plugin:opener|open_url', { url: a.href }).catch((err) => console.error(err));
   });
 })();
 

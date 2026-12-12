@@ -1,6 +1,6 @@
 [package]
 name = "tsume_engine"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2021"
 description = "詰将棋AI 探索エンジン（ルール・合法手生成・df-pn探索）"
 

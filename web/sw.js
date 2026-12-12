@@ -5,7 +5,7 @@
 // - 版が変わったら古い保存領域を消す。ブラウザの保存データが削除されても、次の接続時に取り込み直す。
 'use strict';
 
-const VERSION = '20261212152702';
+const VERSION = '20261212204738';
 const CACHE = 'tsume-' + VERSION;
 const ASSETS = ["./", "index.html", "style.css", "app.js", "custom.js", "sakui.js", "work.js", "verify.js", "boardedit.js", "auto.js", "shot.js", "worker.js", "tsume_wasm.wasm", "problems/index.json"];
 

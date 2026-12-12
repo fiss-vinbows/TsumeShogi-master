@@ -1,0 +1,16 @@
+[package]
+name = "tsume_desktop"
+version = "0.2.0"
+edition = "2021"
+description = "詰将棋AI デスクトップ版（ブラウザ版の画面を専用ウィンドウで開く）"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+# custom-protocol：画面のファイル（web/）を exe に入れて、そこから読む（開発用サーバーを使わない）
+tauri = { version = "2", features = ["custom-protocol"] }
+tauri-plugin-opener = "2"
+# 保存先を選ぶ画面（ウィンドウの中ではブラウザのダウンロードが働かないため）
+tauri-plugin-dialog = "2"
+base64 = "0.22"
