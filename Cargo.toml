@@ -1,0 +1,16 @@
+[workspace]
+resolver = "2"
+members = ["engine", "cli", "wasm"]
+# wasm はブラウザ専用（tools/build_web.py でビルドする）
+default-members = ["engine", "cli"]
+
+[profile.release]
+opt-level = 3
+debug = false
+# クレートをまたいだ最適化（2026-12-05）。寿530・546手目の単一スレッドの Verified（探索局面数は同じ）で、
+# CPU サイクル数が平均 −5%・−11%（他のプログラムの負荷でぶれが大きい中、交互に7回ずつ測定）。
+# target-cpu=x86-64-v3 は上乗せがはっきりせず、古い CPU で動かなくなるため使わない。
+lto = "fat"
+codegen-units = 1
+# 異常終了時の後片付けの処理を省く（catch_unwind は使っていない。wasm32 は元から abort）
+panic = "abort"

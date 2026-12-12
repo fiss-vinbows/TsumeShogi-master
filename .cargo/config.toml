@@ -1,0 +1,12 @@
+# ビルド出力先。旧 target\release\build 内の特定パスへの exe 作成が
+# セキュリティソフトに記憶・拒否され続けるため、出力先を変更している（2026-10-03）。
+[build]
+target-dir = "build-out"
+
+# WebAssembly 版：寿の深い再帰に備えてスタックを 64MiB にする
+[target.wasm32-unknown-unknown]
+rustflags = ["-C", "link-arg=-zstack-size=67108864"]
+
+# Windows 版：C ランタイムを exe に組み込み、Visual C++ 再頒布可能パッケージが無い PC でも動くようにする
+[target.x86_64-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static"]

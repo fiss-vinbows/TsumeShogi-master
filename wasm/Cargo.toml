@@ -1,0 +1,12 @@
+[package]
+name = "tsume_wasm"
+version = "0.1.0"
+edition = "2021"
+description = "詰将棋AI WebAssembly 版（ブラウザの Web Worker から呼び出す）"
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+tsume_engine = { path = "../engine" }
+serde_json = { version = "1", features = ["unbounded_depth"] }

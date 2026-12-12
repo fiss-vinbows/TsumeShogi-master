@@ -1,0 +1,437 @@
+{
+  "format": "tsume-project",
+  "format_version": 1,
+  "source": {
+    "title": "玉1二・持駒 飛飛銀桂（利用者報告の21手詰、回帰検証用）",
+    "verification_status": "user_report",
+    "note": "2026-10-03 報告：未解決（証明の取り出し失敗）。証明の取り出し方式の修正で詰み確認。表示手順は無駄合い込みのため21手とは一致しない。 2026-10-07：作意（2手目1三歩合の21手）を reference に登録。"
+  },
+  "problem": {
+    "rules": {
+      "id": "standard-tsume-with-custom-pieces",
+      "version": 1,
+      "board_size": [
+        9,
+        9
+      ],
+      "turn": "attacker",
+      "attacker_king": false,
+      "continuous_check": true,
+      "pawn_drop_mate": "forbidden",
+      "dead_end_move_or_drop": "forbidden",
+      "repetition": "not_mate",
+      "mudaai": "exclude",
+      "defender_hand": "remaining_inventory"
+    },
+    "standard_piece_set": "shogi-standard-v1",
+    "custom_pieces": [],
+    "custom_inventory": {},
+    "board": [
+      {
+        "square": [
+          1,
+          2
+        ],
+        "side": "defender",
+        "piece": "king",
+        "promoted": false
+      }
+    ],
+    "attacker_hand": {
+      "rook": 2,
+      "silver": 1,
+      "knight": 1
+    }
+  },
+  "reference": {
+    "imported_from": "利用者による作意（2手目1三歩合の21手、input/20261004.kif の変化）",
+    "imported_plies": 21,
+    "note": "作意の主手順。探索には渡さない。作品検証（無駄合い除外 v2）で検査完了：最短21手、余詰なし、20手目△9二玉の変同、最終手の別詰め（▲8二龍）。",
+    "published_mate_plies": 21,
+    "status": "author_sakui",
+    "tree": {
+      "children": [
+        {
+          "children": [
+            {
+              "children": [
+                {
+                  "children": [
+                    {
+                      "children": [
+                        {
+                          "children": [
+                            {
+                              "children": [
+                                {
+                                  "children": [
+                                    {
+                                      "children": [
+                                        {
+                                          "children": [
+                                            {
+                                              "children": [
+                                                {
+                                                  "children": [
+                                                    {
+                                                      "children": [
+                                                        {
+                                                          "children": [
+                                                            {
+                                                              "children": [
+                                                                {
+                                                                  "children": [
+                                                                    {
+                                                                      "children": [
+                                                                        {
+                                                                          "children": [
+                                                                            {
+                                                                              "children": [
+                                                                                {
+                                                                                  "children": [
+                                                                                    {
+                                                                                      "children": [
+                                                                                        {
+                                                                                          "children": [],
+                                                                                          "is_main": true,
+                                                                                          "move": {
+                                                                                            "from": [
+                                                                                              7,
+                                                                                              2
+                                                                                            ],
+                                                                                            "kind": "move",
+                                                                                            "piece": "knight",
+                                                                                            "promote": false,
+                                                                                            "side": "attacker",
+                                                                                            "to": [
+                                                                                              8,
+                                                                                              2
+                                                                                            ]
+                                                                                          }
+                                                                                        }
+                                                                                      ],
+                                                                                      "is_main": true,
+                                                                                      "move": {
+                                                                                        "from": [
+                                                                                          8,
+                                                                                          1
+                                                                                        ],
+                                                                                        "kind": "move",
+                                                                                        "piece": "king",
+                                                                                        "promote": false,
+                                                                                        "side": "defender",
+                                                                                        "to": [
+                                                                                          9,
+                                                                                          1
+                                                                                        ]
+                                                                                      }
+                                                                                    }
+                                                                                  ],
+                                                                                  "is_main": true,
+                                                                                  "move": {
+                                                                                    "from": [
+                                                                                      6,
+                                                                                      4
+                                                                                    ],
+                                                                                    "kind": "move",
+                                                                                    "piece": "knight",
+                                                                                    "promote": true,
+                                                                                    "side": "attacker",
+                                                                                    "to": [
+                                                                                      7,
+                                                                                      2
+                                                                                    ]
+                                                                                  }
+                                                                                }
+                                                                              ],
+                                                                              "is_main": true,
+                                                                              "move": {
+                                                                                "from": [
+                                                                                  7,
+                                                                                  1
+                                                                                ],
+                                                                                "kind": "move",
+                                                                                "piece": "king",
+                                                                                "promote": false,
+                                                                                "side": "defender",
+                                                                                "to": [
+                                                                                  8,
+                                                                                  1
+                                                                                ]
+                                                                              }
+                                                                            }
+                                                                          ],
+                                                                          "is_main": true,
+                                                                          "move": {
+                                                                            "from": [
+                                                                              5,
+                                                                              3
+                                                                            ],
+                                                                            "kind": "move",
+                                                                            "piece": "rook",
+                                                                            "promote": false,
+                                                                            "side": "attacker",
+                                                                            "to": [
+                                                                              7,
+                                                                              3
+                                                                            ]
+                                                                          }
+                                                                        }
+                                                                      ],
+                                                                      "is_main": true,
+                                                                      "move": {
+                                                                        "from": [
+                                                                          6,
+                                                                          2
+                                                                        ],
+                                                                        "kind": "move",
+                                                                        "piece": "king",
+                                                                        "promote": false,
+                                                                        "side": "defender",
+                                                                        "to": [
+                                                                          7,
+                                                                          1
+                                                                        ]
+                                                                      }
+                                                                    }
+                                                                  ],
+                                                                  "is_main": true,
+                                                                  "move": {
+                                                                    "from": [
+                                                                      3,
+                                                                      3
+                                                                    ],
+                                                                    "kind": "move",
+                                                                    "piece": "rook",
+                                                                    "promote": false,
+                                                                    "side": "attacker",
+                                                                    "to": [
+                                                                      5,
+                                                                      3
+                                                                    ]
+                                                                  }
+                                                                }
+                                                              ],
+                                                              "is_main": true,
+                                                              "move": {
+                                                                "from": [
+                                                                  5,
+                                                                  2
+                                                                ],
+                                                                "kind": "move",
+                                                                "piece": "king",
+                                                                "promote": false,
+                                                                "side": "defender",
+                                                                "to": [
+                                                                  6,
+                                                                  2
+                                                                ]
+                                                              }
+                                                            }
+                                                          ],
+                                                          "is_main": true,
+                                                          "move": {
+                                                            "from": null,
+                                                            "kind": "drop",
+                                                            "piece": "knight",
+                                                            "promote": false,
+                                                            "side": "attacker",
+                                                            "to": [
+                                                              6,
+                                                              4
+                                                            ]
+                                                          }
+                                                        }
+                                                      ],
+                                                      "is_main": true,
+                                                      "move": {
+                                                        "from": [
+                                                          4,
+                                                          1
+                                                        ],
+                                                        "kind": "move",
+                                                        "piece": "king",
+                                                        "promote": false,
+                                                        "side": "defender",
+                                                        "to": [
+                                                          5,
+                                                          2
+                                                        ]
+                                                      }
+                                                    }
+                                                  ],
+                                                  "is_main": true,
+                                                  "move": {
+                                                    "from": null,
+                                                    "kind": "drop",
+                                                    "piece": "silver",
+                                                    "promote": false,
+                                                    "side": "attacker",
+                                                    "to": [
+                                                      4,
+                                                      2
+                                                    ]
+                                                  }
+                                                }
+                                              ],
+                                              "is_main": true,
+                                              "move": {
+                                                "from": [
+                                                  3,
+                                                  1
+                                                ],
+                                                "kind": "move",
+                                                "piece": "king",
+                                                "promote": false,
+                                                "side": "defender",
+                                                "to": [
+                                                  4,
+                                                  1
+                                                ]
+                                              }
+                                            }
+                                          ],
+                                          "is_main": true,
+                                          "move": {
+                                            "from": [
+                                              1,
+                                              3
+                                            ],
+                                            "kind": "move",
+                                            "piece": "rook",
+                                            "promote": false,
+                                            "side": "attacker",
+                                            "to": [
+                                              3,
+                                              3
+                                            ]
+                                          }
+                                        }
+                                      ],
+                                      "is_main": true,
+                                      "move": {
+                                        "from": [
+                                          2,
+                                          1
+                                        ],
+                                        "kind": "move",
+                                        "piece": "king",
+                                        "promote": false,
+                                        "side": "defender",
+                                        "to": [
+                                          3,
+                                          1
+                                        ]
+                                      }
+                                    }
+                                  ],
+                                  "is_main": true,
+                                  "move": {
+                                    "from": null,
+                                    "kind": "drop",
+                                    "piece": "pawn",
+                                    "promote": false,
+                                    "side": "attacker",
+                                    "to": [
+                                      2,
+                                      2
+                                    ]
+                                  }
+                                }
+                              ],
+                              "is_main": true,
+                              "move": {
+                                "from": [
+                                  1,
+                                  1
+                                ],
+                                "kind": "move",
+                                "piece": "king",
+                                "promote": false,
+                                "side": "defender",
+                                "to": [
+                                  2,
+                                  1
+                                ]
+                              }
+                            }
+                          ],
+                          "is_main": true,
+                          "move": {
+                            "from": [
+                              1,
+                              4
+                            ],
+                            "kind": "move",
+                            "piece": "rook",
+                            "promote": true,
+                            "side": "attacker",
+                            "to": [
+                              1,
+                              3
+                            ]
+                          }
+                        }
+                      ],
+                      "is_main": true,
+                      "move": {
+                        "from": [
+                          1,
+                          2
+                        ],
+                        "kind": "move",
+                        "piece": "king",
+                        "promote": false,
+                        "side": "defender",
+                        "to": [
+                          1,
+                          1
+                        ]
+                      }
+                    }
+                  ],
+                  "is_main": true,
+                  "move": {
+                    "from": null,
+                    "kind": "drop",
+                    "piece": "rook",
+                    "promote": false,
+                    "side": "attacker",
+                    "to": [
+                      1,
+                      1
+                    ]
+                  }
+                }
+              ],
+              "is_main": true,
+              "move": {
+                "from": null,
+                "kind": "drop",
+                "piece": "pawn",
+                "promote": false,
+                "side": "defender",
+                "to": [
+                  1,
+                  3
+                ]
+              }
+            }
+          ],
+          "is_main": true,
+          "move": {
+            "from": null,
+            "kind": "drop",
+            "piece": "rook",
+            "promote": false,
+            "side": "attacker",
+            "to": [
+              1,
+              4
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

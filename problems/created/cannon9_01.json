@@ -1,0 +1,318 @@
+{
+  "format": "tsume-project",
+  "format_version": 1,
+  "source": {
+    "title": "砲の9手詰 その1（砲打ちの飛び越し王手）",
+    "author": null,
+    "publication": null,
+    "work_number": null,
+    "edition": null,
+    "url": null,
+    "verification_status": "illustrative_only"
+  },
+  "problem": {
+    "rules": {
+      "id": "standard-tsume-with-custom-pieces",
+      "version": 1,
+      "board_size": [
+        9,
+        9
+      ],
+      "turn": "attacker",
+      "attacker_king": false,
+      "continuous_check": true,
+      "pawn_drop_mate": "forbidden",
+      "dead_end_move_or_drop": "forbidden",
+      "repetition": "not_mate",
+      "mudaai": "exclude",
+      "defender_hand": "remaining_inventory"
+    },
+    "standard_piece_set": "shogi-standard-v1",
+    "custom_pieces": [
+      {
+        "id": "custom.cannon",
+        "name": "砲",
+        "symbol": "砲",
+        "promotion_to": null,
+        "captured_as": "custom.cannon",
+        "can_drop": true,
+        "movement": [
+          {
+            "type": "ray",
+            "directions": [
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                -1
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                -1,
+                0
+              ]
+            ],
+            "min_steps": 1,
+            "max_steps": null,
+            "purpose": "quiet",
+            "intervening_pieces": {
+              "exact_count": 0,
+              "owner": "either"
+            }
+          },
+          {
+            "type": "ray",
+            "directions": [
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                -1
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                -1,
+                0
+              ]
+            ],
+            "min_steps": 1,
+            "max_steps": null,
+            "purpose": "capture",
+            "intervening_pieces": {
+              "exact_count": 1,
+              "owner": "either"
+            }
+          }
+        ]
+      }
+    ],
+    "custom_inventory": {
+      "custom.cannon": 2
+    },
+    "board": [
+      {
+        "square": [
+          1,
+          1
+        ],
+        "side": "defender",
+        "piece": "king",
+        "promoted": false
+      },
+      {
+        "square": [
+          1,
+          3
+        ],
+        "side": "defender",
+        "piece": "silver",
+        "promoted": false
+      },
+      {
+        "square": [
+          1,
+          6
+        ],
+        "side": "attacker",
+        "piece": "custom.cannon",
+        "promoted": false
+      },
+      {
+        "square": [
+          1,
+          4
+        ],
+        "side": "attacker",
+        "piece": "rook",
+        "promoted": false
+      }
+    ],
+    "attacker_hand": {
+      "custom.cannon": 1
+    }
+  },
+  "reference": {
+    "status": "imported_main_line_only",
+    "published_mate_plies": 9,
+    "imported_plies": 9,
+    "note": "エンジンの手数の検証（最短9手・確認済み）の手順を作意として登録。作品検証（無駄合い除外 v2）で指摘なし・駒余りなし（2026-12-05、乱数2万局面から選出）",
+    "tree": {
+      "children": [
+        {
+          "is_main": true,
+          "move": {
+            "side": "attacker",
+            "kind": "move",
+            "piece": "rook",
+            "from": [
+              1,
+              4
+            ],
+            "to": [
+              1,
+              3
+            ],
+            "promote": true
+          },
+          "children": [
+            {
+              "is_main": true,
+              "move": {
+                "side": "defender",
+                "kind": "move",
+                "piece": "king",
+                "from": [
+                  1,
+                  1
+                ],
+                "to": [
+                  2,
+                  1
+                ],
+                "promote": false
+              },
+              "children": [
+                {
+                  "is_main": true,
+                  "move": {
+                    "side": "attacker",
+                    "kind": "drop",
+                    "piece": "silver",
+                    "from": null,
+                    "to": [
+                      2,
+                      2
+                    ],
+                    "promote": false
+                  },
+                  "children": [
+                    {
+                      "is_main": true,
+                      "move": {
+                        "side": "defender",
+                        "kind": "move",
+                        "piece": "king",
+                        "from": [
+                          2,
+                          1
+                        ],
+                        "to": [
+                          3,
+                          2
+                        ],
+                        "promote": false
+                      },
+                      "children": [
+                        {
+                          "is_main": true,
+                          "move": {
+                            "side": "attacker",
+                            "kind": "drop",
+                            "piece": "custom.cannon",
+                            "from": null,
+                            "to": [
+                              1,
+                              2
+                            ],
+                            "promote": false
+                          },
+                          "children": [
+                            {
+                              "is_main": true,
+                              "move": {
+                                "side": "defender",
+                                "kind": "move",
+                                "piece": "king",
+                                "from": [
+                                  3,
+                                  2
+                                ],
+                                "to": [
+                                  4,
+                                  1
+                                ],
+                                "promote": false
+                              },
+                              "children": [
+                                {
+                                  "is_main": true,
+                                  "move": {
+                                    "side": "attacker",
+                                    "kind": "move",
+                                    "piece": "rook",
+                                    "from": [
+                                      1,
+                                      3
+                                    ],
+                                    "to": [
+                                      4,
+                                      3
+                                    ],
+                                    "promote": false
+                                  },
+                                  "children": [
+                                    {
+                                      "is_main": true,
+                                      "move": {
+                                        "side": "defender",
+                                        "kind": "move",
+                                        "piece": "king",
+                                        "from": [
+                                          4,
+                                          1
+                                        ],
+                                        "to": [
+                                          5,
+                                          1
+                                        ],
+                                        "promote": false
+                                      },
+                                      "children": [
+                                        {
+                                          "is_main": true,
+                                          "move": {
+                                            "side": "attacker",
+                                            "kind": "move",
+                                            "piece": "rook",
+                                            "from": [
+                                              4,
+                                              3
+                                            ],
+                                            "to": [
+                                              5,
+                                              2
+                                            ],
+                                            "promote": false
+                                          },
+                                          "children": []
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

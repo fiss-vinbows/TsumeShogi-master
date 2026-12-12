@@ -1,0 +1,14 @@
+/target
+/target-rel
+/build-out
+/web/tsume_wasm.wasm
+/web/problems/
+# 参考として置かれた実行ファイルはリポジトリに入れない
+/input/*.exe
+input/*.mp4
+# 配布用の zip（tools/pack_web.py）
+/dist/
+# 公開しない作業用の資料
+/input/
+/docs/作業記録_*
+/docs/ソースコードと課題_*

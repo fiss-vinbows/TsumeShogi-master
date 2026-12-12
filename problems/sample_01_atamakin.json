@@ -1,0 +1,80 @@
+{
+  "format": "tsume-project",
+  "format_version": 1,
+  "source": {
+    "title": "頭金（1手詰・動作確認用）",
+    "author": null,
+    "publication": null,
+    "work_number": null,
+    "edition": null,
+    "url": null,
+    "verification_status": "illustrative_only"
+  },
+  "problem": {
+    "rules": {
+      "id": "standard-tsume-with-custom-pieces",
+      "version": 1,
+      "board_size": [
+        9,
+        9
+      ],
+      "turn": "attacker",
+      "attacker_king": false,
+      "continuous_check": true,
+      "pawn_drop_mate": "forbidden",
+      "dead_end_move_or_drop": "forbidden",
+      "repetition": "not_mate",
+      "mudaai": "exclude",
+      "defender_hand": "remaining_inventory"
+    },
+    "standard_piece_set": "shogi-standard-v1",
+    "custom_pieces": [],
+    "custom_inventory": {},
+    "board": [
+      {
+        "square": [
+          5,
+          1
+        ],
+        "side": "defender",
+        "piece": "king",
+        "promoted": false
+      },
+      {
+        "square": [
+          5,
+          3
+        ],
+        "side": "attacker",
+        "piece": "pawn",
+        "promoted": false
+      }
+    ],
+    "attacker_hand": {
+      "gold": 1
+    }
+  },
+  "reference": {
+    "status": "hand_checked",
+    "published_mate_plies": 1,
+    "tree": {
+      "children": [
+        {
+          "is_main": true,
+          "move": {
+            "side": "attacker",
+            "kind": "drop",
+            "piece": "gold",
+            "from": null,
+            "to": [
+              5,
+              2
+            ],
+            "promote": false
+          },
+          "children": []
+        }
+      ]
+    }
+  }
+}

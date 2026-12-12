@@ -1,0 +1,18 @@
+[package]
+name = "tsume_cli"
+version = "0.1.0"
+edition = "2021"
+description = "詰将棋AI コマンドライン実行版"
+
+[[bin]]
+name = "tsume"
+path = "src/main.rs"
+
+# USI エンジン版（ShogiGUI などに詰将棋エンジンとして登録する）
+[[bin]]
+name = "tsume_usi"
+path = "src/usi.rs"
+
+[dependencies]
+tsume_engine = { path = "../engine" }
+serde_json = { version = "1", features = ["unbounded_depth"] }

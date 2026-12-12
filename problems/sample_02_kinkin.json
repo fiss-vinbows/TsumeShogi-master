@@ -1,0 +1,74 @@
+{
+  "format": "tsume-project",
+  "format_version": 1,
+  "source": {
+    "title": "両金の間の玉・桂銀（不詰の例）",
+    "author": null,
+    "publication": null,
+    "work_number": null,
+    "edition": null,
+    "url": null,
+    "verification_status": "illustrative_only"
+  },
+  "problem": {
+    "rules": {
+      "id": "standard-tsume-with-custom-pieces",
+      "version": 1,
+      "board_size": [
+        9,
+        9
+      ],
+      "turn": "attacker",
+      "attacker_king": false,
+      "continuous_check": true,
+      "pawn_drop_mate": "forbidden",
+      "dead_end_move_or_drop": "forbidden",
+      "repetition": "not_mate",
+      "mudaai": "exclude",
+      "defender_hand": "remaining_inventory"
+    },
+    "standard_piece_set": "shogi-standard-v1",
+    "custom_pieces": [],
+    "custom_inventory": {},
+    "board": [
+      {
+        "square": [
+          5,
+          1
+        ],
+        "side": "defender",
+        "piece": "king",
+        "promoted": false
+      },
+      {
+        "square": [
+          4,
+          1
+        ],
+        "side": "defender",
+        "piece": "gold",
+        "promoted": false
+      },
+      {
+        "square": [
+          6,
+          1
+        ],
+        "side": "defender",
+        "piece": "gold",
+        "promoted": false
+      }
+    ],
+    "attacker_hand": {
+      "knight": 1,
+      "silver": 1
+    }
+  },
+  "reference": {
+    "status": "none",
+    "published_mate_plies": null,
+    "tree": {
+      "children": []
+    }
+  }
+}

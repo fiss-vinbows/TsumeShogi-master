@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>詰将棋AI</title>
+<link rel="stylesheet" href="style.css?v=20261212132854">
+</head>
+<body>
+<header class="top">
+  <h1>詰将棋AI</h1>
+  <span id="engine-state" class="badge">エンジン読み込み中…</span>
+  <span id="offline-state" class="badge" title="初回に必要なファイルを取り込むと、ネットに接続していなくても起動・利用できます">オフライン準備中…</span>
+</header>
+
+<main class="layout">
+  <!-- 左：問題・盤面の編集・特殊駒 -->
+  <section class="side left">
+    <div class="panel" id="problem-panel">
+      <h2>問題</h2>
+      <div class="row">
+        <select id="sample-select" aria-label="サンプル問題">
+          <option value="">サンプル問題を選ぶ…</option>
+        </select>
+      </div>
+      <div class="row buttons">
+        <label class="btn">ファイルを開く<input type="file" id="file-input" accept=".json,application/json" hidden></label>
+        <label class="btn">KIFを開く<input type="file" id="kif-input" accept=".kif,.kifu,.txt" hidden></label>
+        <button id="save-btn" class="btn">保存</button>
+      </div>
+      <div class="row buttons">
+        <button id="clear-btn" class="btn">盤面を空にする</button>
+        <label><input type="checkbox" id="attacker-king"> 攻め方の玉あり（双玉）</label>
+      </div>
+      <div id="title" class="title-text"></div>
+      <div id="check-status" class="check-status keep-open"></div>
+      <div id="kif-status" class="check-status"></div>
+    </div>
+
+    <div class="panel" id="edit-panel">
+      <h2>盤面の編集</h2>
+      <div id="king-hint" class="king-hint" hidden></div>
+      <ul class="hint howto">
+        <li>空きマスで左ボタンを押し、置きたい駒の方向へドラッグして離すと先手の駒を配置（中央で離すと取りやめ）。右ボタンなら後手の駒を配置（クイックチェンジ）</li>
+        <li>駒をクリック：先手 → 先手成 → 後手 → 後手成 の順に切り替え（金・特殊駒は先手↔後手、玉は双玉のとき先後を入れ替え）</li>
+        <li>駒をドラッグ：移動（種類・向き・成りはそのまま）　駒を右クリック：削除</li>
+        <li>先手＝攻め方、後手＝玉方</li>
+      </ul>
+      <details class="qc-settings">
+        <summary>クイックチェンジの設定（8方向の候補の並び）</summary>
+        <div id="radial-config" class="radial-config"></div>
+        <div class="row buttons">
+          <button id="radial-reset" class="btn small">初期の並びに戻す</button>
+          <span class="hint">駒を選ぶと、その駒があった方向と入れ替わります。</span>
+        </div>
+      </details>
+      <h3 class="sub">クイックチェンジの特殊駒枠に入れる駒</h3>
+      <div id="palette-custom" class="palette custom"></div>
+    </div>
+
+    <div class="panel" id="custom-panel">
+      <h2>特殊駒</h2>
+      <p class="hint">この問題で使う特殊駒です。能力の定義は問題ファイルに保存されます。</p>
+      <div id="custom-list" class="custom-list"></div>
+      <div class="row buttons">
+        <button id="new-custom" class="btn">＋ 特殊駒を作成</button>
+        <button id="from-library" class="btn">登録一覧から追加</button>
+      </div>
+      <h3 class="sub">一般駒の総枚数（特殊駒の代わりに減らす場合）</h3>
+      <div id="std-inv" class="std-inv"></div>
+      <p class="hint">減らした分は玉方の持駒（残り駒）からも減ります。通常の枚数より増やすことはできません。</p>
+    </div>
+  </section>
+
+  <!-- 中央：盤面 -->
+  <section class="board-area">
+    <div class="hand-row">
+      <span class="hand-label">玉方の持駒（自動）</span>
+      <span id="defender-hand" class="hand-text">—</span>
+    </div>
+
+    <div class="board-wrap">
+      <div class="files" id="file-labels"></div>
+      <div class="board-and-ranks">
+        <div id="board" class="board" aria-label="将棋盤"></div>
+        <div class="ranks" id="rank-labels"></div>
+      </div>
+    </div>
+
+    <div class="hand-block">
+      <span class="hand-label">攻め方の持駒</span>
+      <div id="attacker-hand-view" class="hand-text" hidden></div>
+      <div id="attacker-hand-edit">
+        <div class="hand-row attacker">
+          <span class="hand-sub">一般駒</span>
+          <div id="attacker-hand" class="hand-editor"></div>
+        </div>
+        <div class="hand-row attacker" id="attacker-hand-custom-row">
+          <span class="hand-sub">特殊駒</span>
+          <div id="attacker-hand-custom" class="hand-editor"></div>
+        </div>
+      </div>
+    </div>
+    <div id="view-note" class="view-note" hidden></div>
+    <div class="row buttons shot-row">
+      <button id="shot-save" class="btn small" title="表示中の盤面（手順の再生中はその局面）を PNG 画像で保存します">画像を保存</button>
+      <button id="shot-copy" class="btn small" title="表示中の盤面を画像としてコピーします">画像をコピー</button>
+      <span id="shot-status" class="shot-status"></span>
+    </div>
+  </section>
+
+  <!-- 右：解く・手順・作意 -->
+  <section class="side right">
+    <div class="panel">
+      <h2>解く</h2>
+      <div class="row limits">
+        <label>時間上限 <input type="number" id="limit-seconds" min="1" value="300"> 秒</label>
+        <label>局面表 <input type="number" id="limit-memory" min="16" value="1024"> MiB</label>
+      </div>
+      <div class="row buttons">
+        <button id="solve-btn" class="btn primary">解く</button>
+        <button id="stop-btn" class="btn" disabled>停止</button>
+      </div>
+      <div class="auto-box">
+        <div class="row buttons">
+          <label><input type="checkbox" id="auto-on"> 編集しながら詰み検証</label>
+          <button id="auto-pause" class="btn small" disabled>一時停止</button>
+          <button id="auto-show" class="btn small" hidden>結果の手順を表示</button>
+        </div>
+        <div id="auto-status" class="check-status">オフ</div>
+      </div>
+      <div id="progress" class="progress"></div>
+      <div id="result" class="result"></div>
+      <!-- 手数の検証の欄は画面に出さない（利用者の指示、2026-12-05）。「解く」は品質優先・無駄合いを除く（基準 v3）で手順を求め、
+           手順は「解く」の結果と手順の欄に表示する。欄の部品は処理で使うので残し、style で常に隠す -->
+      <div id="verify-box" class="verify-box" hidden style="display:none">
+        <h3 class="sub">手数の検証（攻め方最短・玉方最長）</h3>
+        <div class="row">
+          <select id="verify-mode" aria-label="返し方">
+            <option value="quality">品質優先（Quality：速く、玉方が最善を尽くす手順）</option>
+            <option value="verified">確定と検査（Verified：最短・最長を確定し独立した検査）</option>
+          </select>
+          <select id="verify-rule" aria-label="無駄合いの扱い">
+            <option value="exclude">無駄合いを除く（基準 v2）</option>
+            <option value="exclude3" selected>無駄合いを除く（基準 v3・試作）</option>
+            <option value="include">無駄合いを含む</option>
+          </select>
+        </div>
+        <div class="row buttons">
+          <label>上限 <input type="number" id="verify-seconds" min="5" value="600"> 秒</label>
+          <button id="verify-run" class="btn small primary">検証する</button>
+          <button id="verify-stop" class="btn small" disabled>停止</button>
+          <button id="verify-show" class="btn small" hidden>この手順を表示</button>
+          <button id="verify-show-candidate" class="btn small" hidden>候補の手順を表示</button>
+        </div>
+        <div id="verify-candidate" class="verify-result" hidden></div>
+        <div id="verify-result" class="verify-result"></div>
+        <p class="hint">基準 v2：持駒を打つ合駒で、遠くから王手していた駒が取り、取った駒を玉方に返しても同じ手数以内に詰むものを無駄合いとします（移動合は対象外）。途中で「候補」（その手数以内に詰む手順）を表示し、最短・最長の確認が終わると「確認済み」になります。
+          基準 v3（試作）：合駒を取る駒を、取って王手になるなら攻め方のどの駒でもよいとします（SeoTsume の数え方に近い）。
+          品質優先（Quality）：最初の詰みの後、探索量の枠（最初の詰みまでの探索局面数の3倍）の中で手順を磨き、玉方が確かめた範囲で最も長く逃れる応手を選んだ手順を
+          返します。最短・最長は保証せず、独立した検査もしません。探索の設定の違う2つを同時に動かし、先に手順を返した方を使います（メモリは2つで最大 2GiB 使います）。</p>
+      </div>
+    </div>
+
+    <div class="panel" id="moves-panel" hidden>
+      <h2>手順</h2>
+      <div class="row buttons nav">
+        <button id="nav-first" class="btn" title="初形">⏮</button>
+        <button id="nav-prev" class="btn" title="1手戻る">◀</button>
+        <span id="nav-pos" class="nav-pos"></span>
+        <button id="nav-next" class="btn" title="1手進む">▶</button>
+        <button id="nav-last" class="btn" title="最終手">⏭</button>
+      </div>
+      <div class="row buttons">
+        <button id="back-to-main" class="btn small" hidden>本手順に戻る</button>
+        <button id="sakui-from-ai" class="btn small" title="表示中の手順を作意として登録します">この手順を作意に登録</button>
+      </div>
+      <div id="replies" class="replies" hidden></div>
+      <ol id="move-list" class="move-list"></ol>
+      <p class="hint">◆の付いた手は、玉方に別の応手があります。</p>
+    </div>
+
+    <div class="panel" id="sakui-panel">
+      <h2>作意</h2>
+      <div id="sakui-status" class="check-status"></div>
+      <div class="row buttons">
+        <button id="sakui-input" class="btn small">盤面で入力</button>
+        <button id="sakui-play" class="btn small">作意を再生</button>
+        <button id="sakui-clear" class="btn small danger">消去</button>
+      </div>
+      <div id="sakui-input-box" class="sakui-input" hidden>
+        <div id="sakui-turn" class="sakui-turn"></div>
+        <div id="sakui-drops" class="sakui-drops"></div>
+        <div id="sakui-promote" class="sakui-promote" hidden></div>
+        <div class="row buttons">
+          <button id="sakui-undo" class="btn small">1手戻す</button>
+          <button id="sakui-done" class="btn small primary">入力終了</button>
+        </div>
+        <p class="hint">盤上の駒をクリックし、光ったマスをクリックして指します。打つ場合は上の持駒を選んでからマスをクリックします。攻め方は王手になる手だけが選べます。</p>
+      </div>
+      <ol id="sakui-list" class="move-list short"></ol>
+      <p class="hint">作意は合法手順として検査します。玉方の別応手を含む詰みの証明ではありません。作意は探索には渡しません。</p>
+      <div id="work-box" class="verify-box">
+        <h3 class="sub">作品検証（余詰・変同・最善最長の駒余り）</h3>
+        <!-- 無駄合いは除くことを前提とする（作品検証のエンジンは基準 v2 に対応）ので、選ぶ欄は置かない -->
+        <div class="row buttons">
+          <label>上限 <input type="number" id="work-seconds" min="5" value="300"> 秒</label>
+          <button id="work-run" class="btn small primary">検証する</button>
+          <button id="work-stop" class="btn small" disabled>停止</button>
+        </div>
+        <div id="work-result" class="verify-result"></div>
+        <ul id="work-list" class="work-list"></ul>
+        <p class="hint">作意を基準手順として、途中の攻め方の別の王手（余詰・最終手の別詰め）と、玉方の別の応手（変同・同手数駒余り・作意より長く逃れる応手）を調べます。項目をクリックすると手順を表示します。同手数の変化の駒余りは表示した1手順での結果です。</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<dialog id="piece-dialog" class="piece-dialog">
+  <form id="piece-form" method="dialog">
+    <h2 id="piece-dialog-title">特殊駒の作成</h2>
+    <div class="pd-grid">
+      <div class="pd-left">
+        <div class="row">
+          <label>名前 <input type="text" id="pd-name" maxlength="20" required></label>
+          <label>表示文字 <input type="text" id="pd-symbol" maxlength="2" required class="short"></label>
+        </div>
+        <div class="row">
+          <label>総枚数 <input type="number" id="pd-count" min="0" max="40" value="2"></label>
+          <label><input type="checkbox" id="pd-drop" checked> 持ち駒から打てる</label>
+        </div>
+        <div class="row">
+          <span class="hand-sub">ひな形：</span>
+          <button type="button" class="btn small" data-preset="queen">妃（クイーン）</button>
+          <button type="button" class="btn small" data-preset="cannon">砲</button>
+          <button type="button" class="btn small" data-preset="knight">騎士（ナイト）</button>
+          <button type="button" class="btn small" data-preset="knightrook">飛車＋桂馬</button>
+        </div>
+        <h3 class="sub">通常の動き（どれか一つを満たせば動ける）</h3>
+        <div id="pd-elems" class="pd-elems"></div>
+        <div class="row buttons">
+          <button type="button" class="btn small" id="pd-add-leap">＋ 跳躍・1マス移動</button>
+          <button type="button" class="btn small" id="pd-add-ray">＋ 直線（走り）</button>
+        </div>
+        <h3 class="sub">成り</h3>
+        <div class="row seg" role="radiogroup" aria-label="成り">
+          <label><input type="radio" name="pd-promo" value="none" checked> 成れない</label>
+          <label title="成ると、通常の動きに新しい動きが加わる"><input type="radio" name="pd-promo" value="add"> 追加型</label>
+          <label title="成ると、通常の動きは消え、新しい動きだけになる"><input type="radio" name="pd-promo" value="replace"> 消失型</label>
+        </div>
+        <div id="pd-promo-box" class="pd-promo-box" hidden>
+          <div class="row">
+            <label>成った後の表示文字 <input type="text" id="pd-psymbol" maxlength="2" class="short"></label>
+            <span class="hint">成れる区域・強制成り・取られると元に戻る点は一般駒と同じです。</span>
+          </div>
+          <h3 class="sub" id="pd-promo-title">成った後の動き</h3>
+          <div id="pd-pelems" class="pd-elems"></div>
+          <div class="row buttons">
+            <button type="button" class="btn small" id="pd-padd-leap">＋ 跳躍・1マス移動</button>
+            <button type="button" class="btn small" id="pd-padd-ray">＋ 直線（走り）</button>
+          </div>
+        </div>
+        <h3 class="sub">一般駒を減らす（この問題の一般駒の総枚数）</h3>
+        <div id="pd-std" class="std-inv"></div>
+        <p class="hint">特殊駒の代わりに一般駒を除く場合に設定します。保存すると問題に反映されます。</p>
+      </div>
+      <div class="pd-right">
+        <h3 class="sub">動きのプレビュー（攻め方の駒、上が前）</h3>
+        <div class="row seg">
+          <label><input type="radio" name="pd-view" value="base" checked> 成る前</label>
+          <label><input type="radio" name="pd-view" value="promo"> 成った後</label>
+        </div>
+        <div id="pd-preview" class="pd-preview"></div>
+        <ul class="legend">
+          <li><span class="mk both">●</span> 移動も取りもできる</li>
+          <li><span class="mk quiet">○</span> 空きマスへの移動のみ</li>
+          <li><span class="mk cap">×</span> 敵駒を取るときのみ</li>
+          <li><span class="mk screen">◇</span> 間に指定数の駒があるとき</li>
+        </ul>
+      </div>
+    </div>
+    <div id="pd-error" class="check-status ng"></div>
+    <div class="row buttons end">
+      <label><input type="checkbox" id="pd-library" checked> 登録一覧にも保存</label>
+      <button type="button" class="btn" id="pd-cancel">キャンセル</button>
+      <button type="submit" class="btn primary" id="pd-save">保存</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="library-dialog" class="piece-dialog small">
+  <h2>登録一覧から追加</h2>
+  <p class="hint">このブラウザに登録した特殊駒です。追加すると定義がこの問題に写されます（後で登録一覧を変更しても、この問題の駒は変わりません）。</p>
+  <div id="library-list" class="custom-list"></div>
+  <div id="library-msg" class="check-status ng"></div>
+  <div class="row buttons end"><button type="button" class="btn" id="library-close">閉じる</button></div>
+</dialog>
+
+<script src="app.js?v=20261212132854"></script>
+<script src="custom.js?v=20261212132854"></script>
+<script src="sakui.js?v=20261212132854"></script>
+<script src="work.js?v=20261212132854"></script>
+<script src="auto.js?v=20261212132854"></script>
+<script src="verify.js?v=20261212132854"></script>
+<script src="boardedit.js?v=20261212132854"></script>
+<script src="shot.js?v=20261212132854"></script>
+
+</body>
+</html>

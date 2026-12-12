@@ -1,0 +1,130 @@
+{
+  "format": "tsume-project",
+  "format_version": 1,
+  "source": {
+    "title": "妃1枚の王手（不詰の例）",
+    "author": null,
+    "publication": null,
+    "work_number": null,
+    "edition": null,
+    "url": null,
+    "verification_status": "illustrative_only"
+  },
+  "problem": {
+    "rules": {
+      "id": "standard-tsume-with-custom-pieces",
+      "version": 1,
+      "board_size": [
+        9,
+        9
+      ],
+      "turn": "attacker",
+      "attacker_king": false,
+      "continuous_check": true,
+      "pawn_drop_mate": "forbidden",
+      "dead_end_move_or_drop": "forbidden",
+      "repetition": "not_mate",
+      "mudaai": "exclude",
+      "defender_hand": "remaining_inventory"
+    },
+    "standard_piece_set": "shogi-standard-v1",
+    "custom_pieces": [
+      {
+        "id": "custom.queen",
+        "name": "クイーン",
+        "symbol": "妃",
+        "promotion_to": null,
+        "captured_as": "custom.queen",
+        "can_drop": true,
+        "movement": [
+          {
+            "type": "ray",
+            "directions": [
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                -1
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                -1,
+                0
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                -1,
+                1
+              ],
+              [
+                1,
+                -1
+              ],
+              [
+                -1,
+                -1
+              ]
+            ],
+            "min_steps": 1,
+            "max_steps": null,
+            "purpose": "both",
+            "intervening_pieces": {
+              "exact_count": 0,
+              "owner": "either"
+            }
+          }
+        ]
+      }
+    ],
+    "custom_inventory": {
+      "custom.queen": 2
+    },
+    "board": [
+      {
+        "square": [
+          1,
+          1
+        ],
+        "side": "defender",
+        "piece": "king",
+        "promoted": false
+      },
+      {
+        "square": [
+          2,
+          1
+        ],
+        "side": "defender",
+        "piece": "knight",
+        "promoted": false
+      },
+      {
+        "square": [
+          1,
+          4
+        ],
+        "side": "attacker",
+        "piece": "pawn",
+        "promoted": false
+      }
+    ],
+    "attacker_hand": {
+      "custom.queen": 1
+    }
+  },
+  "reference": {
+    "status": "none",
+    "published_mate_plies": null,
+    "tree": {
+      "children": []
+    }
+  }
+}
