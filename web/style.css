@@ -41,10 +41,14 @@ body {
   font-family: "Yu Gothic UI", "Meiryo", system-ui, sans-serif;
 }
 .top {
-  display: flex; align-items: center; gap: 12px;
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
   padding: 10px 16px; border-bottom: 1px solid var(--line);
 }
 .top h1 { font-size: 20px; margin: 0; }
+/* 見出しの右端に置く関連リンク */
+.top-links { margin-left: auto; display: flex; gap: 14px; font-size: 13px; }
+.top-links a { color: var(--accent); text-decoration: none; }
+.top-links a:hover, .top-links a:focus-visible { text-decoration: underline; }
 .badge { font-size: 12px; padding: 2px 8px; border-radius: 10px; border: 1px solid var(--line); color: var(--muted); }
 .badge.ready { color: var(--ok); border-color: var(--ok); }
 .badge.error { color: var(--ng); border-color: var(--ng); }
